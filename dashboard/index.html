@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Sales Agent — CRM Dashboard</title>
+  <meta name="description" content="AI-powered B2B sales pipeline — track leads, outreach, and meetings in real time." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+
+<!-- ── Sidebar ─────────────────────────────────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🤖</div>
+    <div class="logo-text">
+      <span class="logo-name">SalesAgent</span>
+      <span class="logo-sub">AI-Powered CRM</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+    <a href="#" class="nav-item" data-page="leads" onclick="navigate('leads')">
+      <span class="nav-icon">👥</span> Leads
+    </a>
+    <a href="#" class="nav-item" data-page="pipeline" onclick="navigate('pipeline')">
+      <span class="nav-icon">🔄</span> Pipeline
+    </a>
+    <a href="#" class="nav-item" data-page="agents" onclick="navigate('agents')">
+      <span class="nav-icon">⚡</span> Run Agents
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="company-badge">
+      <div class="company-dot"></div>
+      <span id="company-name">Loading...</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main content ────────────────────────────────────────────────── -->
+<main class="main-content">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1 class="page-title" id="page-title">Dashboard</h1>
+      <span class="page-sub" id="page-sub">Overview of your AI sales pipeline</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost" onclick="refreshData()">🔄 Refresh</button>
+      <div class="status-badge" id="status-badge">
+        <span class="status-dot green"></span> Live
+      </div>
+    </div>
+  </header>
+
+  <!-- ── PAGE: Dashboard ─────────────────────────────────────────── -->
+  <div class="page active" id="page-dashboard">
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card" id="kpi-total">
+        <div class="kpi-icon">👥</div>
+        <div class="kpi-value" id="kpi-total-val">—</div>
+        <div class="kpi-label">Total Leads</div>
+        <div class="kpi-trend" id="kpi-total-trend"></div>
+      </div>
+      <div class="kpi-card accent-blue" id="kpi-sent">
+        <div class="kpi-icon">📤</div>
+        <div class="kpi-value" id="kpi-sent-val">—</div>
+        <div class="kpi-label">Emails Sent</div>
+      </div>
+      <div class="kpi-card accent-purple" id="kpi-reply">
+        <div class="kpi-icon">💬</div>
+        <div class="kpi-value" id="kpi-reply-val">—%</div>
+        <div class="kpi-label">Reply Rate</div>
+      </div>
+      <div class="kpi-card accent-green" id="kpi-meetings">
+        <div class="kpi-icon">📅</div>
+        <div class="kpi-value" id="kpi-meetings-val">—</div>
+        <div class="kpi-label">Meetings Booked</div>
+      </div>
+      <div class="kpi-card accent-orange" id="kpi-score">
+        <div class="kpi-icon">🏆</div>
+        <div class="kpi-value" id="kpi-score-val">—</div>
+        <div class="kpi-label">Avg Fit Score</div>
+      </div>
+    </div>
+
+    <!-- Charts row -->
+    <div class="charts-row">
+      <!-- Pipeline funnel -->
+      <div class="card chart-card">
+        <div class="card-header">
+          <h3>Pipeline Funnel</h3>
+        </div>
+        <div class="funnel-container" id="funnel-container">
+          <div class="loading-spinner"></div>
+        </div>
+      </div>
+
+      <!-- Industry breakdown -->
+      <div class="card chart-card">
+        <div class="card-header">
+          <h3>Top Industries</h3>
+        </div>
+        <div class="industry-bars" id="industry-bars">
+          <div class="loading-spinner"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent leads table (top scored) -->
+    <div class="card">
+      <div class="card-header">
+        <h3>🏆 Top Scored Leads</h3>
+        <button class="btn btn-sm" onclick="navigate('leads')">View All →</button>
+      </div>
+      <div class="table-container" id="top-leads-table">
+        <div class="loading-spinner"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PAGE: Leads ─────────────────────────────────────────────── -->
+  <div class="page" id="page-leads">
+    <div class="leads-toolbar">
+      <input type="text" class="search-input" placeholder="🔍 Search companies..." id="lead-search" oninput="searchLeads()" />
+      <select class="filter-select" id="filter-status" onchange="filterLeads()">
+        <option value="">All Statuses</option>
+        <option value="new">New</option>
+        <option value="enriched">Enriched</option>
+        <option value="scored">Scored</option>
+        <option value="email_drafted">Email Drafted</option>
+        <option value="email_sent">Email Sent</option>
+        <option value="followed_up">Followed Up</option>
+        <option value="replied">Replied</option>
+        <option value="meeting_booked">Meeting Booked</option>
+        <option value="closed_won">Closed Won</option>
+      </select>
+      <select class="filter-select" id="filter-priority" onchange="filterLeads()">
+        <option value="">All Priorities</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+    </div>
+
+    <div class="card" style="padding: 0;">
+      <div class="table-container" id="leads-table">
+        <div class="loading-spinner" style="padding: 2rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PAGE: Pipeline (Kanban) ─────────────────────────────────── -->
+  <div class="page" id="page-pipeline">
+    <div class="kanban-board" id="kanban-board">
+      <div class="loading-spinner"></div>
+    </div>
+  </div>
+
+  <!-- ── PAGE: Agents ────────────────────────────────────────────── -->
+  <div class="page" id="page-agents">
+    <div class="agents-grid">
+      <div class="agent-card" id="agent-ingest">
+        <div class="agent-icon">📥</div>
+        <div class="agent-info">
+          <h3>Ingestion Agent</h3>
+          <p>Parse a PDF/CSV/XLSX lead file and save companies to the database.</p>
+        </div>
+        <div class="agent-controls">
+          <input type="text" class="agent-input" id="ingest-filepath" placeholder="data/raw_lists/leads.pdf" />
+          <button class="btn btn-primary" onclick="runAgent('ingest')">Run</button>
+        </div>
+        <div class="agent-result" id="result-ingest"></div>
+      </div>
+
+      <div class="agent-card" id="agent-enrich">
+        <div class="agent-icon">🔍</div>
+        <div class="agent-info">
+          <h3>Enrichment Agent</h3>
+          <p>Scrape websites, find news, and discover decision makers for new leads.</p>
+        </div>
+        <div class="agent-controls">
+          <input type="number" class="agent-input agent-input-sm" id="enrich-limit" value="20" min="1" max="100" />
+          <label style="color: var(--text-muted); font-size: 0.85rem;">max leads</label>
+          <button class="btn btn-primary" onclick="runAgent('enrich')">Run</button>
+        </div>
+        <div class="agent-result" id="result-enrich"></div>
+      </div>
+
+      <div class="agent-card" id="agent-score">
+        <div class="agent-icon">🧠</div>
+        <div class="agent-info">
+          <h3>Research & Score Agent</h3>
+          <p>Use Gemini to score each lead's fit with your AI services (0–100).</p>
+        </div>
+        <div class="agent-controls">
+          <input type="number" class="agent-input agent-input-sm" id="score-limit" value="50" min="1" max="200" />
+          <label style="color: var(--text-muted); font-size: 0.85rem;">max leads</label>
+          <button class="btn btn-primary" onclick="runAgent('score')">Run</button>
+        </div>
+        <div class="agent-result" id="result-score"></div>
+      </div>
+
+      <div class="agent-card" id="agent-draft">
+        <div class="agent-icon">✍️</div>
+        <div class="agent-info">
+          <h3>Personalization Agent</h3>
+          <p>Generate hyper-personalized email sequences for each scored lead.</p>
+        </div>
+        <div class="agent-controls">
+          <input type="number" class="agent-input agent-input-sm" id="draft-limit" value="20" min="1" max="100" />
+          <label style="color: var(--text-muted); font-size: 0.85rem;">max leads</label>
+          <button class="btn btn-primary" onclick="runAgent('draft')">Run</button>
+        </div>
+        <div class="agent-result" id="result-draft"></div>
+      </div>
+
+      <div class="agent-card" id="agent-send">
+        <div class="agent-icon">📧</div>
+        <div class="agent-info">
+          <h3>Outreach Agent</h3>
+          <p>Send initial outreach emails via SMTP. Use dry-run or selective send from Lead Details.</p>
+        </div>
+        <div class="agent-controls">
+          <input type="number" class="agent-input agent-input-sm" id="send-limit" value="10" min="1" max="50" />
+          <label style="color: var(--text-muted); font-size: 0.85rem;">max</label>
+          <label class="toggle-label">
+            <input type="checkbox" id="send-dryrun" checked />
+            <span class="toggle-text">Dry Run</span>
+          </label>
+          <button class="btn btn-primary" onclick="runAgent('send')">Run</button>
+        </div>
+        <div class="agent-result" id="result-send"></div>
+      </div>
+
+      <div class="agent-card" id="agent-followup">
+        <div class="agent-icon">🔄</div>
+        <div class="agent-info">
+          <h3>Follow-up Agent</h3>
+          <p>Auto-send follow-up sequences to leads due for FU1 (day 4) and FU2 (day 9).</p>
+        </div>
+        <div class="agent-controls">
+          <label class="toggle-label">
+            <input type="checkbox" id="followup-dryrun" checked />
+            <span class="toggle-text">Dry Run</span>
+          </label>
+          <button class="btn btn-primary" onclick="runAgent('followup')">Run</button>
+        </div>
+        <div class="agent-result" id="result-followup"></div>
+      </div>
+
+      <div class="agent-card" id="agent-replies">
+        <div class="agent-icon">💬</div>
+        <div class="agent-info">
+          <h3>Reply Handler Agent</h3>
+          <p>Read Gmail inbox, classify replies with Gemini, and auto-respond to interested leads.</p>
+        </div>
+        <div class="agent-controls">
+          <button class="btn btn-primary" onclick="runAgent('replies')">Run</button>
+        </div>
+        <div class="agent-result" id="result-replies"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Lead detail modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+  <div class="modal" id="lead-modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h2 id="modal-title">Lead Details</h2>
+      <div class="modal-header-actions">
+        <a id="modal-linkedin-btn" href="#" target="_blank" class="btn btn-linkedin" style="display:none">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          Message on LinkedIn
+        </a>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <div class="loading-spinner"></div>
+    </div>
+  </div>
+</div>
+
+<script src="dashboard.js"></script>
+</body>
+</html>
